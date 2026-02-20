@@ -4,11 +4,7 @@ const catchAsync = (fn: RequestHandler) => {
     try {
       await fn(req, res, next);
     } catch (err) {
-      res.status(404).json({
-        success: false,
-        message: "Error while creating speciality",
-        error: err,
-      });
+      next(err)
     }
   };
 };

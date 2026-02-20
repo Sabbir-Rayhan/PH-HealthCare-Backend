@@ -1,0 +1,23 @@
+import { Gender } from "../../../generated/prisma/enums";
+
+
+export interface ICreateDoctorPayload {
+    password : string;
+    doctor : {
+        name: string;
+        email: string;
+        profilePhoto?: string;
+        contactNumber?: string;
+        address?: string;
+        registrationNumber?: string;
+        experience?: number;
+        gender : Gender
+        appointmentFee?: number;
+        
+        // Remove the '?' from these lines
+        qualification: string;     
+        currentWorkplace: string;
+        designation: string;
+    };
+    specialities : string[];
+}

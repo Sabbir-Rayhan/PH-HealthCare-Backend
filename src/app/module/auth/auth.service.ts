@@ -1,6 +1,6 @@
-import { UserStatus } from "../../../../generated/prisma/enums"
-import { auth } from "../../../lib/auth"
-import { prisma } from "../../../lib/prisma"
+import { UserStatus } from "../../../generated/prisma/enums"
+import { auth } from "../../lib/auth"
+import { prisma } from "../../lib/prisma"
 
 
 interface IRegisterPatient {
@@ -29,11 +29,33 @@ const registerPatient = async (payload : IRegisterPatient) => {
         throw Error("User not created")
     }
 
-    // const patient = await prisma.$transaction(async (tx) => {
-        
-    // })
+    try{
+        const patient = await prisma.$transaction(async (tx)=>{
+        const patientCreate =  await tx.patient.create({
+            data : {
+                userId : data.user.id,
+                name : payload.name,
+                email : payload.email,
+            }
+        })
 
-    return data
+        return patientCreate
+    })
+
+    return {
+        ...data,
+        patient
+    }
+
+    }catch(err){
+        console.log("Transaction Failed : ",err)
+        await prisma.user.delete({
+            where : {
+                id : data.user.id
+            }   
+        })
+        throw err
+    }
 }
 
 

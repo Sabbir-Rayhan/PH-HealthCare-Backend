@@ -18,11 +18,6 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
- * Model Speciality
- * 
- */
-export type Speciality = Prisma.SpecialityModel
-/**
  * Model User
  * 
  */
@@ -42,3 +37,23 @@ export type Account = Prisma.AccountModel
  * 
  */
 export type Verification = Prisma.VerificationModel
+/**
+ * Model Doctor
+ * 
+ */
+export type Doctor = Prisma.DoctorModel
+/**
+ * Model Patient
+ * 
+ */
+export type Patient = Prisma.PatientModel
+/**
+ * Model Speciality
+ * 
+ */
+export type Speciality = Prisma.SpecialityModel
+/**
+ * Model DoctorSpeciality
+ * 
+ */
+export type DoctorSpeciality = Prisma.DoctorSpecialityModel

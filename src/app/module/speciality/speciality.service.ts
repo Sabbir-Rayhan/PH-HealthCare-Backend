@@ -8,6 +8,12 @@ const createSpeciality = async (payload : Prisma.SpecialityCreateInput) => {
     return speciality
 }
 
+const getAllspeciality = async () => {
+    const speciality = await prisma.speciality.findMany()
+    return speciality
+}
+
 export const SpecialityService = {
-    createSpeciality
+    createSpeciality,
+    getAllspeciality
 }

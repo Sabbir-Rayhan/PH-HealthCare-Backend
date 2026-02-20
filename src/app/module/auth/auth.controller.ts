@@ -1,7 +1,8 @@
-import catchAsync from "../../../shared/catchAsync";
+import catchAsync from "../../shared/catchAsync";
 import { Request, Response } from "express";
 import { AuthService } from "./auth.service";
-import sendResponse from "../../../shared/sendResponse";
+import sendResponse from "../../shared/sendResponse";
+import status from "http-status";
 
 const registerPatient = catchAsync(
     async (req : Request, res : Response) => {
@@ -9,7 +10,7 @@ const registerPatient = catchAsync(
         const result = await AuthService.registerPatient(data)
 
         sendResponse(res, {
-            httpStatusCode : 200,
+            httpStatusCode : status.CREATED,
             success : true,
             message : "Patient registered successfully",
             data : result
@@ -23,7 +24,7 @@ const LoginUser = catchAsync(async (req : Request, res : Response) => {
     const result = await AuthService.LoginUser(payload)
 
     sendResponse(res, {
-        httpStatusCode : 200,
+        httpStatusCode : status.OK,
         success : true,
         message : "User logged in successfully",
         data : result

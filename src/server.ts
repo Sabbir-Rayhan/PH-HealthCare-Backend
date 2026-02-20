@@ -1,7 +1,8 @@
 import express, { Application, Request, Response } from "express";
 import app from "./app";
+import { envVars } from "./app/config/env";
 
-const port = process.env.PORT || 5000; // The port your express server will be running on.
+const port = envVars.PORT // The port your express server will be running on.
 
 // Enable URL-encoded form data parsing
 app.use(express.urlencoded({ extended: true }));
