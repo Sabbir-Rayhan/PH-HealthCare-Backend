@@ -6,7 +6,7 @@ import { DoctorRouter } from '../app/module/doctor/doctor.router';
 
 const router = Router();
 
-router.use('/specialities', SpecialityRoutes)
+router.use('/specialities',SpecialityRoutes)
 router.use('/auth',AuthRoutes)
 router.use('/users',UserRoutes)
 router.use('/doctors',DoctorRouter)

@@ -19,7 +19,22 @@ const createDoctor =  catchAsync(
 )
 
 
+const createAdmin=  catchAsync(
+    async (req : Request, res : Response) => {
+        const payload = req.body;
+        const reult = await UserService.createAdmin(payload);
+        sendResponse(res, {
+            httpStatusCode : status.CREATED,
+            success : true,
+            message : "Admin registered successfully",
+            data : reult,
+        })
+    }
+)
+
+
 
 export const UserController = {
     createDoctor,
+    createAdmin
 }

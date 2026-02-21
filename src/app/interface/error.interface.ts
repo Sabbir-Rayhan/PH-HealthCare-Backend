@@ -8,5 +8,6 @@ export interface TErrorResponse {
   message : string,
   errorSource : TError[],
   statusCode? : number,
+  stack? : string
   error? : unknown
 }
