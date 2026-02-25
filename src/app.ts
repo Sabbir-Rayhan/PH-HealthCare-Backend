@@ -4,13 +4,30 @@ import { toNodeHandler } from "better-auth/node";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import notFound from "./app/middleware/notFound";
 import cookieParser from "cookie-parser";
+import { auth } from "./app/lib/auth";
+import cors from "cors";
+import path from "path";
+import { envVars } from "./app/config/env";
 //import { auth } from "./app/lib/auth";
 
 const app: Application = express();
 
+app.use('/api/auth',toNodeHandler(auth));
 
 //app.all("/api/auth/*splat", toNodeHandler(auth));
 
+app.use(cors({
+  origin : [envVars.FRONTEND_URL,envVars.BETTER_AUTH_URL],
+  credentials : true,
+  methods : ["GET","POST","PUT","DELETE","PATCH","OPTIONS"],
+  allowedHeaders : ["Content-Type","Authorization"],
+}))
+
+app.set('view engine', 'ejs');
+app.set('views', path.resolve(
+      process.cwd(),
+      `src/app/template`,
+    ));
 
 // Enable URL-encoded form data parsing
 app.use(express.urlencoded({ extended: true }));

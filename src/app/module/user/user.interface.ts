@@ -9,12 +9,10 @@ export interface ICreateDoctorPayload {
         profilePhoto?: string;
         contactNumber?: string;
         address?: string;
-        registrationNumber?: string;
+        registrationNumber: string;
         experience?: number;
-        gender : Gender
-        appointmentFee?: number;
-        
-        // Remove the '?' from these lines
+        gender : Gender;
+        appointmentFee: number; // <-- Removed the '?' here
         qualification: string;     
         currentWorkplace: string;
         designation: string;

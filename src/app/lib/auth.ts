@@ -5,15 +5,93 @@ import { Role, UserStatus } from "../../generated/prisma/enums";
 import ms from "ms";
 import { en } from "zod/locales";
 import { envVars } from "../config/env";
+import { bearer, emailOTP } from "better-auth/plugins";
+import { sendEmail } from "../utils/email";
 
 export const auth = betterAuth({
+  baseURL : envVars.BETTER_AUTH_URL,
+  secret : envVars.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
     provider: "postgresql", // or "mysql", "postgresql", ...etc
   }),
 
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
   },
+
+  socialProviders: {
+        google: { 
+            clientId: envVars.GOOGLE_CLIENT_ID as string, 
+            clientSecret: envVars.GOOGLE_CLIENT_SECRET as string,
+
+            myProfileToUser: ()=>{
+                return {
+                    role: Role.PATIENT,
+                    status: UserStatus.ACTIVE,
+                    needPasswordChange: false,
+                    emailVerified: true,
+                    isDeleted: false,
+                    DeletedAt: null
+                }
+            }
+        }, 
+    },
+
+  emailVerification: {
+    sendOnSignIn: true,
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+  },
+
+  plugins: [
+    bearer(),
+    emailOTP({
+      overrideDefaultEmailVerification: true,
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type === "email-verification") {
+          const user = await prisma.user.findUnique({
+            where: {
+              email,
+            },
+          });
+
+          if (user && !user.emailVerified) {
+            sendEmail({
+              to: email,
+              subject: "Verify your email",
+              templateName: "otp",
+              templateData: {
+                name: user.name,
+                otp,
+              },
+            });
+          }
+        } else if (type === "forget-password") {
+          const user = await prisma.user.findUnique({
+            where: {
+              email,
+            },
+          });
+
+          if (user) {
+            sendEmail({
+              to: email,
+              subject: "Reset your password",
+              templateName: "otp",
+              templateData: {
+                name: user.name,
+                otp,
+              },
+            });
+          }
+        }
+      },
+
+      expiresIn: 2 * 60,
+      otpLength: 6,
+    }),
+  ],
 
   user: {
     additionalFields: {
@@ -49,15 +127,6 @@ export const auth = betterAuth({
     },
   },
 
-  // session : {
-  //     expiresIn : Number(ms((envVars.BETTER_AUTH_ACCESS_TOKEN_EXPIRES_IN))),
-  //     updateAge : Number(ms(Number(envVars.BETTER_AUTH_ACCESS_TOKEN_EXPIRES_IN))),
-  //     cookieCache : {
-  //         enabled : true,
-  //         maxAge : Number(ms(Number(envVars.BETTER_AUTH_ACCESS_TOKEN_EXPIRES_IN)))
-  //     }
-  // }
-
   session: {
     expiresIn: 60 * 60 * 24, // 1 day in seconds
     updateAge: 60 * 60 * 24, // 1 day in seconds
@@ -66,4 +135,30 @@ export const auth = betterAuth({
       maxAge: 60 * 60 * 24, // 1 day in seconds
     },
   },
+
+
+  advanced : {
+    useSecureCookies : false,
+    cookies : {
+      state : {
+        attributes : {
+          sameSite : "none",
+          secure : true,
+          httpOnly : true,
+          path : "/",
+        }
+      },
+      sessionToken : {
+        attributes : {
+          sameSite : "none",
+          secure : true,
+          httpOnly : true,
+          path : "/",
+        }
+      }
+    }
+  },
+
+  trustedOrigins : [envVars.FRONTEND_URL || "http://localhost:3000",envVars.BETTER_AUTH_URL || "http://localhost:5000"],
+
 });

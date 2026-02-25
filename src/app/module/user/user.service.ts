@@ -1,15 +1,15 @@
 import status from "http-status";
-import { Role, Speciality } from "../../../generated/prisma/browser";
+import { Role, Specialty } from "../../../generated/prisma/browser";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
 import { ICreateAdminPayload, ICreateDoctorPayload } from "./user.interface";
 import AppError from "../../errorHelpers/AppError";
 
 const createDoctor = async (payload: ICreateDoctorPayload) => {
-  const specialities: Speciality[] = [];
+  const specialities: Specialty[] = [];
 
   for (const specialityId of payload.specialities) {
-    const speciality = await prisma.speciality.findUnique({
+    const speciality = await prisma.specialty.findUnique({
       where: { id: specialityId },
     });
 
@@ -50,11 +50,11 @@ const createDoctor = async (payload: ICreateDoctorPayload) => {
       const doctorSpecialities = specialities.map((speciality) => {
         return {
           doctorId: doctorData.id,
-          specialityId: speciality.id,
+          specialtyId: speciality.id,
         };
       });
 
-      await tx.doctorSpeciality.createMany({
+      await tx.doctorSpecialty.createMany({
         data: doctorSpecialities,
       });
 
@@ -89,9 +89,9 @@ const createDoctor = async (payload: ICreateDoctorPayload) => {
               updatedAt: true,
             },
           },
-          specialities: {
+          specialties: {
             select: {
-              speciality: {
+              specialty: {
                 select: {
                   title: true,
                   id: true,

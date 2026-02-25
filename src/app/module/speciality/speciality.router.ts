@@ -12,7 +12,7 @@ import { Role } from "../../../generated/prisma/enums";
 
 const router = Router();
 
-router.post('/',checkAuth(Role.ADMIN,Role.SUPERADMIN),SpecialityController.createSpeciality)
+router.post('/',SpecialityController.createSpeciality)
 router.get('/',SpecialityController.getAllSpeciality)
 
 export const SpecialityRoutes = router

@@ -1,15 +1,15 @@
-import { Prisma, Speciality } from "../../../generated/prisma/browser";
+import { Prisma, Specialty } from "../../../generated/prisma/browser";
 import { prisma } from "../../lib/prisma";
 
-const createSpeciality = async (payload : Prisma.SpecialityCreateInput) => {
-    const speciality = await prisma.speciality.create({
+const createSpeciality = async (payload : Prisma.SpecialtyCreateInput) => {
+    const speciality = await prisma.specialty.create({
         data: payload
     })
     return speciality
 }
 
 const getAllspeciality = async () => {
-    const speciality = await prisma.speciality.findMany()
+    const speciality = await prisma.specialty.findMany()
     return speciality
 }
 
