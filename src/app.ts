@@ -9,8 +9,11 @@ import cors from "cors";
 import path from "path";
 import { envVars } from "./app/config/env";
 //import { auth } from "./app/lib/auth";
+import qs from "qs";
 
 const app: Application = express();
+
+app.set("query parser", (str : string)=> qs.parse(str)); 
 
 app.use('/api/auth',toNodeHandler(auth));
 
@@ -37,6 +40,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use(cookieParser())
+app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1',IndexRoutes)
 

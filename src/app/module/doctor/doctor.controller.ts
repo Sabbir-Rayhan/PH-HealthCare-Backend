@@ -1,17 +1,22 @@
 import status from "http-status";
 import { DoctorService } from "./doctor.service";
-import sendResponse from "../../shared/sendResponse";
 import catchAsync from "../../shared/catchAsync";
 import { Request,Response } from "express";
+import { IQueryParams } from "../../interface/query.interface";
+import { sendResponse } from "../../shared/sendResponse";
 
 const getAllDoctors = catchAsync(
-    async (req, res) => {
-        const doctors = await DoctorService.getAllDoctors();
-        sendResponse(res,{
-            httpStatusCode : status.OK,
-            success : true,
-            message : "Doctors retrieved successfully",
-            data : doctors
+    async (req: Request, res: Response) => {
+        const query = req.query;
+
+        const result = await DoctorService.getAllDoctors(query as IQueryParams);
+
+        sendResponse(res, {
+            httpStatusCode: status.OK,
+            success: true,
+            message: "Doctors fetched successfully",
+            data: result.data,
+            meta : result.meta
         })
     }
 )

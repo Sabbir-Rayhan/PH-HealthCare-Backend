@@ -8,11 +8,18 @@ import AppError from "../../errorHelpers/AppError";
 import status from "http-status";
 import { checkAuth } from "../../middleware/checkAuth";
 import { Role } from "../../../generated/prisma/enums";
-
+import { multerUpload } from "../../config/multer.config";
+import { validateRequest } from "../../middleware/validateRequest";
+import { SpecialtyValidation } from "./specialty.validation";
 
 const router = Router();
 
-router.post('/',SpecialityController.createSpeciality)
-router.get('/',SpecialityController.getAllSpeciality)
+router.post(
+  "/",
+  multerUpload.single("file"),
+  validateRequest(SpecialtyValidation.createSpecialtyZodSchema),
+  SpecialityController.createSpeciality,
+);
+router.get("/", SpecialityController.getAllSpeciality);
 
-export const SpecialityRoutes = router
+export const SpecialityRoutes = router;

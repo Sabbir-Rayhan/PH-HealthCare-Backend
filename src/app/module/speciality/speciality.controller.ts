@@ -9,8 +9,11 @@ import status from "http-status";
 
 const createSpeciality = catchAsync(
     async (req: Request, res: Response) => {
-        const data = req.body;
-
+        const data = {
+            ...req.body,
+            icon : req.file?.path
+        }
+        //console.log(req.body)
         const result = await SpecialityService.createSpeciality(data);
         sendResponse(res,{
             httpStatusCode : status.CREATED,
