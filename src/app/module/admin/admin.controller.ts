@@ -2,8 +2,8 @@ import { Request, Response } from "express";
 import status from "http-status";
 
 import { AdminService } from "./admin.service";
-import sendResponse from "../../shared/sendResponse";
 import catchAsync from "../../shared/catchAsync";
+import { sendResponse } from "../../shared/sendResponse";
 
 const getAllAdmins = catchAsync(
     async (req: Request, res: Response) => {

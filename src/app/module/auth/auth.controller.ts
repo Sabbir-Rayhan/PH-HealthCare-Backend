@@ -1,7 +1,6 @@
 import catchAsync from "../../shared/catchAsync";
 import { Request, Response } from "express";
 import { AuthService } from "./auth.service";
-import sendResponse from "../../shared/sendResponse";
 import status from "http-status";
 import { tokenUtils } from "../../utils/token";
 import { access } from "node:fs";
@@ -9,6 +8,7 @@ import AppError from "../../errorHelpers/AppError";
 import { CookieUtils } from "../../utils/cookie";
 import { envVars } from "../../config/env";
 import { auth } from "../../lib/auth";
+import { sendResponse } from "../../shared/sendResponse";
 
 const registerPatient = catchAsync(
     async (req : Request, res : Response) => {

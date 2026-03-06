@@ -1,6 +1,7 @@
 import express, { Application, Request, Response } from "express";
 import app from "./app";
 import { envVars } from "./app/config/env";
+import { seedSuperAdmin } from "./app/utils/seed";
 
 const port = envVars.PORT // The port your express server will be running on.
 
@@ -15,9 +16,10 @@ app.get("/", (req: Request, res: Response) => {
   res.send("Hello, TypeScript + Express!");
 });
 
-const bootstrap = () => {
+const bootstrap = async () => {
   try {
     // Start the server
+    await seedSuperAdmin()
     app.listen(port, () => {
       console.log(`Server is running on http://localhost:${port}`);
     });

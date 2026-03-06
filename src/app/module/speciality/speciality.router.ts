@@ -1,25 +1,19 @@
-import { NextFunction, Router, Request, Response } from "express";
-import { SpecialityController } from "./speciality.controller";
-import { CookieUtils } from "../../utils/cookie";
-import { tokenUtils } from "../../utils/token";
-import { jwtUtils } from "../../utils/jwt";
-import { envVars } from "../../config/env";
-import AppError from "../../errorHelpers/AppError";
-import status from "http-status";
-import { checkAuth } from "../../middleware/checkAuth";
+import { Router } from "express";
 import { Role } from "../../../generated/prisma/enums";
 import { multerUpload } from "../../config/multer.config";
+import { checkAuth } from "../../middleware/checkAuth";
 import { validateRequest } from "../../middleware/validateRequest";
 import { SpecialtyValidation } from "./specialty.validation";
+import { SpecialtyController } from "./speciality.controller";
 
 const router = Router();
 
-router.post(
-  "/",
-  multerUpload.single("file"),
-  validateRequest(SpecialtyValidation.createSpecialtyZodSchema),
-  SpecialityController.createSpeciality,
-);
-router.get("/", SpecialityController.getAllSpeciality);
+router.post('/', 
+    // checkAuth(Role.ADMIN, Role.SUPER_ADMIN), 
+    multerUpload.single("file"), 
+    validateRequest(SpecialtyValidation.createSpecialtyZodSchema),
+    SpecialtyController.createSpecialty);
+router.get('/', SpecialtyController.getAllSpecialties);
+router.delete('/:id', checkAuth(Role.ADMIN, Role.SUPERADMIN), SpecialtyController.deleteSpecialty);
 
-export const SpecialityRoutes = router;
+export const SpecialtyRoutes = router;

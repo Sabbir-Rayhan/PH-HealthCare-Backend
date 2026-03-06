@@ -1,43 +1,55 @@
-import { NextFunction, Request, RequestHandler, Response } from "express";
-import { SpecialityService } from "./speciality.service";
+
+import { Request, Response } from "express";
+import { sendResponse } from "../../shared/sendResponse";
 import catchAsync from "../../shared/catchAsync";
-import sendResponse from "../../shared/sendResponse";
-import status from "http-status";
+import { SpecialtyService } from "./speciality.service";
 
-
-
-
-const createSpeciality = catchAsync(
+const createSpecialty = catchAsync(
     async (req: Request, res: Response) => {
-        const data = {
+        console.log(req.body);
+        console.log(req.file);
+        const payload = {
             ...req.body,
             icon : req.file?.path
-        }
-        //console.log(req.body)
-        const result = await SpecialityService.createSpeciality(data);
-        sendResponse(res,{
-            httpStatusCode : status.CREATED,
-            success : true,
-            message : "Speciality created successfully",
-            data : result
-        })
-    }
-)
-
-
-const getAllSpeciality = catchAsync(
-    async (req: Request, res: Response) => {
-        const result = await SpecialityService.getAllspeciality()
+        };
+        const result = await SpecialtyService.createSpecialty(payload);
         sendResponse(res, {
-            httpStatusCode : status.OK,
-            success : true,
-            message : "Speciality fetched successfully",
-            data : result
-        })
+            httpStatusCode: 201,
+            success: true,
+            message: 'Specialty created successfully',
+            data: result
+        });
     }
 )
 
-export const SpecialityController = {
-  createSpeciality,
-  getAllSpeciality
-};
+
+const getAllSpecialties = catchAsync(
+    async (req: Request, res: Response) => {
+        const result = await SpecialtyService.getAllSpecialties();
+        sendResponse(res, {
+            httpStatusCode: 200,
+            success: true,
+            message: 'Specialties fetched successfully',
+            data: result
+        });
+    }
+)
+
+const deleteSpecialty = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const result = await SpecialtyService.deleteSpecialty(id as string);
+        sendResponse(res, {
+            httpStatusCode: 200,
+            success: true,
+            message: 'Specialty deleted successfully',
+            data: result
+        });
+    }
+)
+
+export const SpecialtyController = {
+    createSpecialty,
+    getAllSpecialties,
+    deleteSpecialty
+}
