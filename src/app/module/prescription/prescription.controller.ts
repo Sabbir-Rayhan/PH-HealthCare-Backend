@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
-import { catchAsync } from '../../shared/catchAsync';
 import { sendResponse } from '../../shared/sendResponse';
 import { PrescriptionService } from './prescription.service';
+import catchAsync from '../../shared/catchAsync';
 
 const givePrescription = catchAsync(async (req: Request, res: Response) => {
     const payload = req.body;

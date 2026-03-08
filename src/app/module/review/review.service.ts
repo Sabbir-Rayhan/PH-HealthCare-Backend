@@ -1,9 +1,9 @@
 import status from "http-status";
 import { PaymentStatus, Role } from "../../../generated/prisma/enums";
 import AppError from "../../errorHelpers/AppError";
-import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { prisma } from "../../lib/prisma";
 import { ICreateReviewPayload, IUpdateReviewPayload } from "./review.interface";
+import { IRequestUser } from "../../interface/requestUser.interface";
 
 const giveReview = async (user : IRequestUser, payload : ICreateReviewPayload) => {
    const patientData = await prisma.patient.findUniqueOrThrow({

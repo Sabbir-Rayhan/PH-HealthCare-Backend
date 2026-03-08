@@ -1,32 +1,76 @@
-import express, { Application, Request, Response } from "express";
+import { Server } from "http";
 import app from "./app";
 import { envVars } from "./app/config/env";
 import { seedSuperAdmin } from "./app/utils/seed";
 
-const port = envVars.PORT // The port your express server will be running on.
+let server : Server;
+const bootstrap = async() => {
+    try {
+        await seedSuperAdmin();
+        server = app.listen(envVars.PORT, () => {
+            console.log(`Server is running on http://localhost:${envVars.PORT}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error);
+    }   
+}
 
-// Enable URL-encoded form data parsing
-app.use(express.urlencoded({ extended: true }));
+// SIGTERM signal handler
+process.on("SIGTERM", () => {
+    console.log("SIGTERM signal received. Shutting down server...");
 
-// Middleware to parse JSON bodies
-app.use(express.json());
+    if(server){
+        server.close(() => {
+            console.log("Server closed gracefully.");
+            process.exit(1);
+        });
+    } 
+    
+    process.exit(1);
+    
+})
 
-// Basic route
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello, TypeScript + Express!");
+// SIGINT signal handler
+
+process.on("SIGINT", () => {
+    console.log("SIGINT signal received. Shutting down server...");
+
+    if(server){
+        server.close(() => {
+            console.log("Server closed gracefully.");
+            process.exit(1);
+        });
+
+    }
+
+    process.exit(1);
 });
 
-const bootstrap = async () => {
-  try {
-    // Start the server
-    await seedSuperAdmin()
-    app.listen(port, () => {
-      console.log(`Server is running on http://localhost:${port}`);
-    });
-  } catch (err) {
-    console.log("Failed to load Server :", err);
-  }
-};
+//uncaught exception handler
+process.on('uncaughtException', (error) => {
+    console.log("Uncaught Exception Detected... Shutting down server", error);
 
+    if(server){
+        server.close(() => {
+            process.exit(1);
+        })
+    }
+
+    process.exit(1);
+})
+
+process.on("unhandledRejection", (error) => {
+    console.log("Unhandled Rejection Detected... Shutting down server", error);
+
+    if(server){
+        server.close(() => {
+            process.exit(1);
+        })
+    }
+
+    process.exit(1);
+})
+
+//unhandled rejection handler
 
 bootstrap();

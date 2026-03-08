@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.get(
     '/',
-    checkAuth(Role.SUPER_ADMIN, Role.ADMIN),
+    checkAuth(Role.SUPERADMIN, Role.ADMIN),
     PrescriptionController.getAllPrescriptions
 );
 
